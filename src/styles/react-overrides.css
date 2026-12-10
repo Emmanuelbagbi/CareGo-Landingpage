@@ -1,0 +1,396 @@
+/* Minimal runtime integration rules for React SPA — zero redesign of Provara styles */
+
+html,
+body {
+  overflow-x: hidden;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* 1. Nested Tabs: strictly show ONLY the single active tab panel once activated */
+.elementor-widget-n-tabs .e-n-tabs.e-activated > .e-n-tabs-content > .e-con:not(.e-active) {
+  display: none !important;
+}
+
+.elementor-widget-n-tabs .e-n-tabs.e-activated > .e-n-tabs-content > .e-con.e-active {
+  display: flex !important;
+  width: 100% !important;
+  flex-basis: 100% !important;
+}
+
+/* 2. Mega-Menu dropdown open state matching Elementor Pro */
+.elementor-widget-n-menu .e-n-menu-item .e-n-menu-content.e-active {
+  display: flex !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+
+.elementor-widget-n-menu .e-n-menu-item .e-n-menu-content.e-active > .e-con {
+  display: flex !important;
+}
+
+@media (max-width: 1024px) {
+  .elementor-widget-n-menu .e-n-menu[data-layout="dropdown"] .e-n-menu-toggle[aria-expanded="false"] + .e-n-menu-wrapper {
+    display: none;
+  }
+
+  .elementor-widget-n-menu .e-n-menu[data-layout="dropdown"] .e-n-menu-toggle[aria-expanded="true"] + .e-n-menu-wrapper {
+    display: block !important;
+  }
+
+  .elementor-widget-n-menu .e-n-menu[data-layout="dropdown"] .e-n-menu-toggle[aria-expanded="true"] .e-open {
+    display: none;
+  }
+
+  .elementor-widget-n-menu .e-n-menu[data-layout="dropdown"] .e-n-menu-toggle[aria-expanded="true"] .e-close {
+    display: flex;
+  }
+
+  .elementor-widget-n-menu .e-n-menu[data-layout="dropdown"] .e-n-menu-toggle[aria-expanded="false"] .e-close {
+    display: none;
+  }
+}
+
+/* 3. Mobile Hamburger Menu (.elementor-nav-menu--toggle / --stretch) alignment & submenus */
+.elementor-nav-menu--toggle .elementor-menu-toggle:not(.elementor-active) + .elementor-nav-menu--dropdown {
+  max-height: 0 !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+}
+
+.elementor-nav-menu--toggle .elementor-menu-toggle.elementor-active + .elementor-nav-menu--dropdown {
+  max-height: calc(100vh - 80px) !important;
+  transform: scaleY(1) !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  display: block !important;
+  overflow-y: auto !important;
+  z-index: 9999 !important;
+  box-sizing: border-box !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.14);
+}
+
+.elementor-nav-menu--toggle .elementor-nav-menu--dropdown .elementor-nav-menu {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 20px 20px !important;
+}
+
+.elementor-nav-menu--toggle .elementor-nav-menu--dropdown .elementor-nav-menu li a {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.elementor-nav-menu--toggle .elementor-nav-menu--dropdown .sub-menu {
+  display: none !important;
+  position: static !important;
+  width: 100% !important;
+  box-shadow: none !important;
+  padding-left: 16px !important;
+  margin: 0 !important;
+}
+
+.elementor-nav-menu--toggle .elementor-nav-menu--dropdown li.provara-submenu-open > .sub-menu {
+  display: block !important;
+}
+
+.elementor-nav-menu--toggle .elementor-nav-menu--dropdown li.provara-submenu-open > a .sub-arrow {
+  transform: rotate(180deg);
+}
+
+.elementor-nav-menu--toggle .elementor-nav-menu--dropdown .sub-arrow {
+  transition: transform 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 6px;
+}
+
+/* 4. VamTam Sticky Header: subtle elevation on fixed-shown, keep exact VamTam theme colors */
+body:not(.elementor-editor-active) .vamtam-sticky-header.vamtam-sticky-header--fixed-shown:not(.vamtam-sticky-header--spacer) {
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+  z-index: 999 !important;
+}
+
+body:not(.elementor-editor-active) .vamtam-sticky-header.vamtam-sticky-header--fixed-shown.vamtam-sticky-header--transparent-header:not(.vamtam-sticky-header--spacer) {
+  background-color: var(--vamtam-sticky-header-bg-color, var(--e-global-color-vamtam_accent_1, #8E6D10)) !important;
+}
+
+/* Mobile sticky header */
+@media (max-width: 1024px) {
+  [data-elementor-type="header"] > .elementor-hidden-desktop.elementor-sticky--active {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    z-index: 999 !important;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+  }
+}
+
+/* 5. Scroll to top visibility */
+#scroll-to-top.vamtam-scroll-to-top {
+  cursor: pointer;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+#scroll-to-top.vamtam-scroll-to-top.provara-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(12px);
+}
+
+/* 6. Exact Elementor Popup Modal Backdrop */
+.provara-elementor-popup-backdrop.elementor-popup-modal.dialog-type-lightbox {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 99998 !important;
+  background-color: rgba(0, 0, 0, 0.55) !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto !important;
+  overflow: auto;
+  animation: provaraFadeIn 0.2s ease;
+}
+
+.provara-elementor-popup-backdrop.provara-popup-slide-right {
+  justify-content: flex-end !important;
+  align-items: stretch !important;
+}
+
+.provara-elementor-popup-backdrop.provara-popup-top {
+  align-items: flex-start !important;
+  justify-content: center !important;
+}
+
+.provara-elementor-popup-backdrop [data-elementor-type="popup"] {
+  display: block !important;
+  width: 100%;
+}
+
+.provara-elementor-popup-backdrop .dialog-widget-content {
+  width: auto;
+  max-width: 100vw;
+  max-height: 100vh;
+}
+
+.provara-elementor-popup-backdrop.provara-popup-top .dialog-widget-content,
+.provara-elementor-popup-backdrop.provara-popup-top .dialog-message {
+  width: 100vw !important;
+  max-width: 100vw !important;
+  background-color: transparent !important;
+  overflow: visible !important;
+}
+
+.provara-elementor-popup-backdrop.provara-popup-slide-right .dialog-widget-content,
+.provara-elementor-popup-backdrop.provara-popup-slide-right .dialog-message {
+  height: 100vh !important;
+  width: min(520px, 100vw) !important;
+  background: #fff;
+}
+
+/* 7. Search Popup Visibility Fix (overrides widget-search.min.css .hidden { opacity: 0 }) */
+.provara-elementor-popup-backdrop .elementor-widget-search .e-search,
+.provara-elementor-popup-backdrop .elementor-widget-search .e-search.hidden {
+  display: block !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.provara-elementor-popup-backdrop .elementor-element-73ca48b > .e-con-inner {
+  padding-inline: 20px;
+  box-sizing: border-box;
+}
+
+.provara-elementor-popup-backdrop .elementor-widget-search .e-search-form {
+  display: flex !important;
+  align-items: stretch;
+  position: relative;
+  width: 100%;
+}
+
+.provara-elementor-popup-backdrop .elementor-widget-search .e-search-input {
+  width: 100% !important;
+  min-height: 54px;
+  color: #111 !important;
+  background-color: #ffffff !important;
+  box-sizing: border-box;
+}
+
+.provara-elementor-popup-backdrop .elementor-widget-search .e-search-input-wrapper > i.provara-clear-hidden {
+  display: none !important;
+}
+
+.provara-elementor-popup-backdrop .elementor-widget-search .e-search-results-container {
+  display: block !important;
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  right: 0;
+  width: 100% !important;
+  z-index: 2500;
+}
+
+.provara-elementor-popup-backdrop .elementor-widget-search .e-search-results {
+  display: block !important;
+}
+
+.provara-elementor-popup-backdrop .elementor-widget-search .e-search-loader {
+  display: none !important;
+}
+
+.provara-live-search-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px 0;
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.16);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  max-height: 360px;
+  overflow-y: auto;
+  text-align: left;
+}
+
+.provara-live-search-item {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.provara-live-search-item:last-child {
+  border-bottom: none;
+}
+
+.provara-live-search-item a {
+  display: block;
+  padding: 12px 18px;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.provara-live-search-item a:hover {
+  background-color: #f6f5f2;
+}
+
+.provara-live-search-title {
+  font-weight: 600;
+  font-size: 14px;
+  color: #8E6D10;
+}
+
+.provara-live-search-route {
+  font-size: 12px;
+  color: #666;
+  margin-top: 2px;
+}
+
+/* Form feedback message */
+.provara-form-feedback {
+  margin-top: 14px;
+  padding: 12px 16px;
+  border-radius: 9px;
+  background: #e9f7ef;
+  border: 1px solid #1c4b42;
+  color: #1c4b42;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* 8. Remove outlines and unwanted button borders across the site */
+button,
+button:hover,
+button:focus,
+button:focus-visible,
+button:active,
+.button,
+.button:hover,
+.button:focus,
+.button:focus-visible,
+.button:active,
+.elementor-button,
+.elementor-button:hover,
+.elementor-button:focus,
+.elementor-button:focus-visible,
+.elementor-button:active,
+input[type="button"],
+input[type="button"]:focus,
+input[type="button"]:focus-visible,
+input[type="submit"],
+input[type="submit"]:focus,
+input[type="submit"]:focus-visible,
+.e-n-tab-title,
+.e-n-tab-title:focus,
+.e-n-tab-title:focus-visible,
+.e-n-menu-toggle,
+.e-n-menu-toggle:focus,
+.e-n-menu-toggle:focus-visible,
+.e-n-menu-dropdown-icon,
+.e-n-menu-dropdown-icon:focus,
+.e-n-menu-dropdown-icon:focus-visible,
+.e-n-menu-title a:focus,
+.e-n-menu-title a:focus-visible,
+.elementor-menu-toggle,
+.elementor-menu-toggle:focus,
+.elementor-menu-toggle:focus-visible,
+.elementor-icon,
+.elementor-icon:focus,
+.elementor-icon:focus-visible,
+.dialog-close-button,
+.dialog-close-button:focus,
+.dialog-close-button:focus-visible,
+#scroll-to-top.vamtam-scroll-to-top:focus,
+#scroll-to-top.vamtam-scroll-to-top:focus-visible {
+  outline: none !important;
+  outline-offset: 0 !important;
+}
+
+.elementor-widget-button:not(.elementor-element-b5d5b39):not(.elementor-element-2d14c502) .elementor-button,
+.elementor-widget-button:not(.elementor-element-b5d5b39):not(.elementor-element-2d14c502) .elementor-button:hover,
+.elementor-widget-button:not(.elementor-element-b5d5b39):not(.elementor-element-2d14c502) .elementor-button:focus,
+.elementor-widget-button:not(.elementor-element-b5d5b39):not(.elementor-element-2d14c502) .elementor-button:active,
+button:not(.e-n-tab-title),
+button:not(.e-n-tab-title):hover,
+button:not(.e-n-tab-title):focus,
+input[type="button"],
+input[type="submit"] {
+  border: none !important;
+}
+
+/* 9. Animated Headline (typing): preserve line-height & crisp cursor while erasing/typing */
+.elementor-headline-animation-type-typing .elementor-headline-dynamic-wrapper {
+  min-width: 2px;
+  padding-inline-end: 3px;
+  white-space: nowrap;
+}
+
+.elementor-headline-animation-type-typing .elementor-headline-dynamic-wrapper::before {
+  content: "\200b";
+  display: inline-block;
+  width: 0;
+}
+
+.elementor-headline-animation-type-typing .elementor-headline-dynamic-text {
+  white-space: nowrap;
+}
+
+@keyframes provaraFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
