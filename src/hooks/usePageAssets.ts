@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ProvaraPageData } from '../routes/pageRegistry';
+import { getBundledStylesheetUrl } from '../styles/theme';
 
 const LINK_ATTR = 'data-provara-css';
 const STYLE_ATTR = 'data-provara-inline-style';
@@ -54,7 +55,10 @@ export function usePageAssets(page: ProvaraPageData | null): boolean {
       document.head.appendChild(styleEl);
     }
 
-    // 4. Synchronize <link rel="stylesheet"> tags preserving exact cascade order
+    // 4. Synchronize <link rel="stylesheet"> tags preserving exact cascade order.
+    //    Stylesheets whose CSS is bundled by Vite are loaded from the emitted
+    //    asset URL instead of the legacy WordPress path, so the app no longer
+    //    depends on /wp-content/themes/** or /wp-includes/** at runtime.
     const desiredEntries: Array<[string, { id: string; href: string; media: string }]> = [];
     const desiredMap = new Map<string, { id: string; href: string; media: string }>();
     for (const s of page.stylesheets) {
@@ -83,7 +87,7 @@ export function usePageAssets(page: ProvaraPageData | null): boolean {
         const link = document.createElement('link');
         link.rel = 'stylesheet';
         link.type = 'text/css';
-        link.href = sheet.href;
+        link.href = getBundledStylesheetUrl(sheet.href) ?? sheet.href;
         link.media = sheet.media || 'all';
         if (sheet.id) link.id = sheet.id;
         link.setAttribute(LINK_ATTR, key);
