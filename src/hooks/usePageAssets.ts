@@ -117,15 +117,6 @@ export function usePageAssets(page: ProvaraPageData | null): boolean {
           el.remove();
         }
       }
-      // Drop navigation-prefetch hints whose stylesheet is now really mounted.
-      document.head
-        .querySelectorAll<HTMLLinkElement>(`link[data-provara-prefetch]`)
-        .forEach((hint) => {
-          const href = hint.getAttribute('href') || '';
-          if (href && document.head.querySelector(`link[${LINK_ATTR}][href="${href}"]`)) {
-            hint.remove();
-          }
-        });
       setReadySlug(page.slug);
     };
 
