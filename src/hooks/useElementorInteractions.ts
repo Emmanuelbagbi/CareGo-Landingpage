@@ -1,6 +1,7 @@
 import { useEffect, type RefObject } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ROUTE_TO_SLUG, type ProvaraPageData } from '../routes/pageRegistry';
+import { PAGE_LOADERS, ROUTE_TO_SLUG, type ProvaraPageData } from '../routes/pageRegistry';
+import { getBundledStylesheetUrl } from '../styles/theme';
 import { DEFAULT_PROVARA_QR } from '../components/ProvaraQrModal';
 
 interface SwiperInstance {
@@ -777,6 +778,67 @@ export function useElementorInteractions({
     });
 
     // -----------------------------------------------------------------------
+    // 8b. Prefetch page data (and its stylesheets) on navigation intent so
+    //     client-side route changes resolve instantly instead of waiting on a
+    //     network round-trip for the page chunk.
+    // -----------------------------------------------------------------------
+    const prefetchedStyleUrls = new Set<string>();
+
+    const prefetchSlug = (slug: string) => {
+      const loader = PAGE_LOADERS[slug];
+      if (!loader) return;
+      loader()
+        .then((mod) => {
+          for (const sheet of mod.default.stylesheets) {
+            const url = getBundledStylesheetUrl(sheet.href) ?? sheet.href;
+            if (!url || prefetchedStyleUrls.has(url)) continue;
+            if (document.head.querySelector(`link[data-provara-css][href="${url}"]`)) continue;
+            if (document.head.querySelector(`link[data-provara-prefetch][href="${url}"]`)) continue;
+            prefetchedStyleUrls.add(url);
+            const hint = document.createElement('link');
+            hint.rel = 'preload';
+            hint.as = 'style';
+            hint.href = url;
+            hint.setAttribute('data-provara-prefetch', '1');
+            document.head.appendChild(hint);
+          }
+        })
+        .catch(() => {});
+    };
+
+    const slugFromHref = (href: string): string | null => {
+      if (!href.startsWith('/') || href.startsWith('//')) return null;
+      const [pathPart] = href.split('#');
+      const normalized = pathPart === '/' ? '/' : pathPart.replace(/\/+$/, '');
+      return ROUTE_TO_SLUG[normalized] ?? null;
+    };
+
+    const prefetchAnchorsWithin = (scope: Element | null) => {
+      if (!scope) return;
+      scope.querySelectorAll<HTMLAnchorElement>('a[href]').forEach((a) => {
+        const slug = slugFromHref(a.getAttribute('href') || '');
+        if (slug) prefetchSlug(slug);
+      });
+    };
+
+    const onNavIntent = (e: Event) => {
+      const target = e.target as Element | null;
+      const anchor = target?.closest?.('a[href]') as HTMLAnchorElement | null;
+      if (!anchor) return;
+      const slug = slugFromHref(anchor.getAttribute('href') || '');
+      if (slug) prefetchSlug(slug);
+    };
+
+    root.addEventListener('mouseover', onNavIntent, { passive: true });
+    root.addEventListener('focusin', onNavIntent);
+    root.addEventListener('touchstart', onNavIntent, { passive: true });
+    cleanups.push(() => {
+      root.removeEventListener('mouseover', onNavIntent);
+      root.removeEventListener('focusin', onNavIntent);
+      root.removeEventListener('touchstart', onNavIntent);
+    });
+
+    // -----------------------------------------------------------------------
     // 9. Delegated Click Handler (Menus, Mobile Submenus, Popups, QR Modal, SPA Links)
     // -----------------------------------------------------------------------
     const onRootClick = (e: MouseEvent) => {
@@ -789,6 +851,7 @@ export function useElementorInteractions({
         e.preventDefault();
         const expanded = menuToggle.getAttribute('aria-expanded') === 'true';
         menuToggle.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+        if (!expanded) prefetchAnchorsWithin(menuToggle.closest('.e-n-menu'));
         return;
       }
 
@@ -814,6 +877,9 @@ export function useElementorInteractions({
         classicToggle.setAttribute('aria-expanded', isActive ? 'true' : 'false');
         if (isActive) {
           stretchMobileMenu(classicToggle);
+          prefetchAnchorsWithin(
+            classicToggle.closest('.elementor-widget-nav-menu') ?? classicToggle.parentElement
+          );
         }
         return;
       }
